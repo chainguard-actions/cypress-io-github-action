@@ -1,0 +1,41 @@
+name: Test build command with install and tests skipped
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Clean markers
+        run: rm -f tests/fixtures/app/build-marker.txt
+      - id: action
+        uses: .
+        with:
+          working-directory: tests/fixtures/app
+          install: false
+          runTests: false
+          build: node write-marker.js build-marker.txt built-ok
+      - name: Assert build ran in working directory
+        run: |
+          f="$GITHUB_WORKSPACE/tests/fixtures/app/build-marker.txt"
+          if [ ! -f "$f" ]; then
+            echo "FAIL: build marker not found at $f"
+            exit 1
+          fi
+          content="$(cat "$f")"
+          echo "content: $content"
+          if [ "$content" != "built-ok" ]; then
+            echo "FAIL: expected 'built-ok'"
+            exit 1
+          fi
+          echo "PASS"
+      - name: Assert no outputs set when tests are skipped
+        env:
+          RESULTS_URL: ${{ steps.action.outputs.resultsUrl }}
+        run: |
+          echo "resultsUrl: '$RESULTS_URL'"
+          if [ -n "$RESULTS_URL" ]; then
+            echo "FAIL: expected empty resultsUrl"
+            exit 1
+          fi
+          echo "PASS"

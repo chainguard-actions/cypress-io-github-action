@@ -1,0 +1,27 @@
+name: Test start server and wait-on URL
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Clean markers
+        run: rm -f tests/fixtures/app/server-hit.txt
+      - id: action
+        uses: .
+        with:
+          working-directory: tests/fixtures/app
+          install: false
+          runTests: false
+          start: node server.js 3456
+          wait-on: http://localhost:3456
+          wait-on-timeout: 60
+      - name: Assert server was started and pinged
+        run: |
+          f="$GITHUB_WORKSPACE/tests/fixtures/app/server-hit.txt"
+          if [ ! -f "$f" ]; then
+            echo "FAIL: server was never hit (no $f)"
+            exit 1
+          fi
+          echo "PASS: server started and wait-on succeeded"

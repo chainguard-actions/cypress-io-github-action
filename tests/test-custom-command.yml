@@ -1,0 +1,33 @@
+name: Test custom command overrides cypress run
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      CYPRESS_PULL_REQUEST_ID: "1"
+      CYPRESS_PULL_REQUEST_URL: "https://example.com/pull/1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Clean markers
+        run: rm -f tests/fixtures/app/command-marker.txt
+      - id: action
+        uses: .
+        with:
+          working-directory: tests/fixtures/app
+          install: false
+          command: node write-marker.js command-marker.txt custom command ran
+      - name: Assert custom command ran
+        run: |
+          f="$GITHUB_WORKSPACE/tests/fixtures/app/command-marker.txt"
+          if [ ! -f "$f" ]; then
+            echo "FAIL: command marker not found at $f"
+            exit 1
+          fi
+          content="$(cat "$f")"
+          echo "content: $content"
+          if [ "$content" != "custom command ran" ]; then
+            echo "FAIL: expected 'custom command ran'"
+            exit 1
+          fi
+          echo "PASS"

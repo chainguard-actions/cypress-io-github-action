@@ -1,0 +1,54 @@
+name: Test command-prefix builds cypress run CLI arguments
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      CYPRESS_PULL_REQUEST_ID: "1"
+      CYPRESS_PULL_REQUEST_URL: "https://example.com/pull/1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install a fake local cypress binary that records its arguments
+        run: |
+          cd tests/fixtures/app
+          rm -f cypress-args.txt
+          mkdir -p node_modules/.bin
+          cat > node_modules/.bin/cypress <<'EOF'
+          #!/bin/sh
+          echo "$*" > cypress-args.txt
+          echo "fake cypress called with: $*"
+          exit 0
+          EOF
+          chmod +x node_modules/.bin/cypress
+      - id: action
+        uses: .
+        with:
+          working-directory: tests/fixtures/app
+          install: false
+          command-prefix: --yes
+          spec: cypress/e2e/spec.cy.js
+          browser: chrome
+          config: baseUrl=http://localhost:3000
+          quiet: true
+          headed: true
+      - name: Assert cypress run was invoked with expected arguments
+        run: |
+          f="$GITHUB_WORKSPACE/tests/fixtures/app/cypress-args.txt"
+          if [ ! -f "$f" ]; then
+            echo "FAIL: fake cypress was not invoked (no $f)"
+            exit 1
+          fi
+          args="$(cat "$f")"
+          echo "args: $args"
+          for expected in "run" "--headed" "--spec cypress/e2e/spec.cy.js" \
+              "--browser chrome" "--config baseUrl=http://localhost:3000" "--quiet"; do
+            case "$args" in
+              *"$expected"*) echo "found: $expected" ;;
+              *) echo "FAIL: missing '$expected'"; exit 1 ;;
+            esac
+          done
+          case "$args" in
+            *--record*) echo "FAIL: --record should not be passed"; exit 1 ;;
+          esac
+          echo "PASS"

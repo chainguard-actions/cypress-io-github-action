@@ -1,0 +1,6 @@
+{
+  "name": "cypress-action-test-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fixture project for testing the Cypress GitHub Action"
+}

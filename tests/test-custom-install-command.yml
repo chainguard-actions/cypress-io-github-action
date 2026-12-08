@@ -1,0 +1,43 @@
+name: Test custom install command
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # skip Cypress binary list/verify/cache since no binary is installed
+      CYPRESS_INSTALL_BINARY: "0"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Clean markers
+        run: rm -f tests/fixtures/app/install-marker.txt
+      - id: action
+        uses: .
+        with:
+          working-directory: tests/fixtures/app
+          install-command: node write-marker.js install-marker.txt installed
+          package-manager-cache: false
+          runTests: false
+      - name: Assert custom install command ran
+        run: |
+          f="$GITHUB_WORKSPACE/tests/fixtures/app/install-marker.txt"
+          if [ ! -f "$f" ]; then
+            echo "FAIL: install marker not found at $f"
+            exit 1
+          fi
+          content="$(cat "$f")"
+          echo "content: $content"
+          if [ "$content" != "installed" ]; then
+            echo "FAIL: expected 'installed'"
+            exit 1
+          fi
+          echo "PASS"
+      - name: Assert CI env exported by install
+        run: |
+          echo "CI=$CI"
+          echo "CYPRESS_CACHE_FOLDER=$CYPRESS_CACHE_FOLDER"
+          if [ -z "$CYPRESS_CACHE_FOLDER" ]; then
+            echo "FAIL: CYPRESS_CACHE_FOLDER not exported"
+            exit 1
+          fi
+          echo "PASS"

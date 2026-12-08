@@ -1,0 +1,40 @@
+name: Test start-windows is ignored on Linux and summary-title/cache-key are accepted
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      CYPRESS_PULL_REQUEST_ID: "1"
+      CYPRESS_PULL_REQUEST_URL: "https://example.com/pull/1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Clean markers
+        run: rm -f tests/fixtures/app/win-marker.txt tests/fixtures/app/cmd-marker.txt
+      - id: action
+        uses: .
+        with:
+          working-directory: tests/fixtures/app
+          install: false
+          cache-key: my-custom-cache-key
+          summary-title: My Custom Summary
+          start-windows: node write-marker.js win-marker.txt windows start ran
+          command: node write-marker.js cmd-marker.txt command ran
+      - name: Assert command ran and Windows start command did not
+        run: |
+          d="$GITHUB_WORKSPACE/tests/fixtures/app"
+          if [ ! -f "$d/cmd-marker.txt" ]; then
+            echo "FAIL: command marker not found"
+            exit 1
+          fi
+          content="$(cat "$d/cmd-marker.txt")"
+          echo "content: $content"
+          if [ "$content" != "command ran" ]; then
+            echo "FAIL: expected 'command ran'"
+            exit 1
+          fi
+          if [ -f "$d/win-marker.txt" ]; then
+            echo "FAIL: start-windows command should not run on Linux"
+            exit 1
+          fi
+          echo "PASS"
