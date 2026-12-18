@@ -6,8 +6,8 @@
 5 silly config load:file:/etc/npmrc
 6 verbose title npm run build
 7 verbose argv "run" "build"
-8 verbose logfile logs-max:10 dir:/tmp/actionchain-build/.npm/_logs/2026-11-13T16_24_12_629Z-
-9 verbose logfile /tmp/actionchain-build/.npm/_logs/2026-11-13T16_24_12_629Z-debug-0.log
+8 verbose logfile logs-max:10 dir:/tmp/actionchain-build/.npm/_logs/2026-12-18T12_53_10_868Z-
+9 verbose logfile /tmp/actionchain-build/.npm/_logs/2026-12-18T12_53_10_868Z-debug-0.log
 10 silly logfile done cleaning log files
 11 notice run @cypress/github-action@0.0.0-development build
 12 notice run rimraf dist && ncc build -o dist index.js
