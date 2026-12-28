@@ -1,6 +1,21 @@
 {
   "owner": "cypress-io",
   "repo": "github-action",
-  "version": "",
-  "url": "https://github.com/cypress-io/github-action"
+  "version": "v7.4.12",
+  "commit_sha": "ff1bfba8c015f37c569bbd298653c288a1914cb6",
+  "url": "https://github.com/cypress-io/github-action",
+  "policy_sha": "374911c4be584df24e6da57af2d990570ef0f859",
+  "test_policy_sha": "843adf9e4b8f85d0c08b27b9d0b09dd094b54702",
+  "test_agent_version": "2",
+  "harden_agent_version": "2",
+  "node_artifact": {
+    "gcs_uri": "gs://patch-actions-node-artifacts/node-artifacts/cypress-io/github-action/v7.4.12/sha256-e17af608534a1e4db1a8b12c102de3328a954e77643d8d2e8692d1fcd4a5d607.tar.gz",
+    "sha256": "e17af608534a1e4db1a8b12c102de3328a954e77643d8d2e8692d1fcd4a5d607",
+    "size_bytes": 10617776
+  },
+  "dist_artifact": {
+    "gcs_uri": "gs://patch-actions-node-artifacts/dist-artifacts/cypress-io/github-action/v7.4.12/sha256-b8ca79829d2c7c0fe75492a63cdf1cf3ca127d6d31874222986a6c8850358e6e.tar.gz",
+    "sha256": "b8ca79829d2c7c0fe75492a63cdf1cf3ca127d6d31874222986a6c8850358e6e",
+    "size_bytes": 24199308
+  }
 }
